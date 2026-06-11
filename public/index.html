@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TaskFlow | Premium Project Management Dashboard</title>
+  <meta name="description" content="Manage your project tasks seamlessly with a modern, glassmorphic Kanban interface featuring real-time statistics and priority filtering.">
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha512-iecdLmaskl7CVkqkXNQ/ZH/XLlvWZOJyj7Yy7tcenmpD1ypASozpmT/E0iPtmFIB46ZmdtAc9eNBvH0H/ZpiBw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+  <!-- Custom CSS -->
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Sidebar -->
+    <aside class="app-sidebar">
+      <div class="sidebar-logo">
+        <i class="fa-solid fa-layer-group logo-icon"></i>
+        <span>TaskFlow</span>
+      </div>
+      <nav class="sidebar-nav">
+        <ul>
+          <li class="active"><a href="#" id="nav-dashboard"><i class="fa-solid fa-chart-line"></i> Dashboard</a></li>
+          <li><a href="#" id="nav-tasks"><i class="fa-solid fa-list-check"></i> Tasks</a></li>
+          <li><a href="#" id="nav-analytics"><i class="fa-solid fa-chart-pie"></i> Analytics</a></li>
+          <li><a href="#" id="nav-settings"><i class="fa-solid fa-sliders"></i> Settings</a></li>
+        </ul>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="user-profile">
+          <div class="user-avatar">U</div>
+          <div class="user-details">
+            <span class="user-name">User Name</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="app-main">
+      <!-- Header -->
+      <header class="app-header">
+        <div class="header-left">
+          <h1>Welcome back, <span class="highlight-text">User</span></h1>
+          <p class="header-subtitle">Here is what's happening with your projects today.</p>
+        </div>
+        <div class="header-right">
+          <!-- Search Bar -->
+          <div class="search-box">
+            <i class="fa-solid fa-magnifying-glass search-icon"></i>
+            <input type="text" id="search-input" placeholder="Search tasks...">
+          </div>
+          <!-- Theme Toggle -->
+          <button id="theme-toggle" class="icon-btn" title="Toggle Dark/Light Mode" aria-label="Toggle Dark/Light Mode">
+            <i class="fa-solid fa-moon"></i>
+          </button>
+          <!-- Quick Add Task -->
+          <button id="quick-add-btn" class="primary-btn btn-animated">
+            <i class="fa-solid fa-plus"></i> New Task
+          </button>
+        </div>
+      </header>
+
+      <!-- 1. DASHBOARD VIEW -->
+      <div id="view-dashboard" class="app-view">
+        <!-- Dashboard Statistics Dashboard -->
+        <section class="stats-container" id="stats-section">
+          <div class="stat-card glass-panel" id="stat-total">
+            <div class="stat-icon icon-blue">
+              <i class="fa-solid fa-folder-open"></i>
+            </div>
+            <div class="stat-info">
+              <h3 class="stat-label">Total Tasks</h3>
+              <p class="stat-value" id="count-total">0</p>
+            </div>
+            <div class="stat-badge badge-blue">Active</div>
+          </div>
+
+          <div class="stat-card glass-panel" id="stat-pending">
+            <div class="stat-icon icon-amber">
+              <i class="fa-solid fa-clock"></i>
+            </div>
+            <div class="stat-info">
+              <h3 class="stat-label">In Progress</h3>
+              <p class="stat-value" id="count-in-progress">0</p>
+            </div>
+            <div class="stat-badge badge-amber">Pending</div>
+          </div>
+
+          <div class="stat-card glass-panel" id="stat-completed">
+            <div class="stat-icon icon-green">
+              <i class="fa-solid fa-circle-check"></i>
+            </div>
+            <div class="stat-info">
+              <h3 class="stat-label">Completed</h3>
+              <p class="stat-value" id="count-completed">0</p>
+            </div>
+            <div class="stat-badge badge-green">Done</div>
+          </div>
+
+          <div class="stat-card glass-panel" id="stat-rate">
+            <div class="stat-icon icon-purple">
+              <i class="fa-solid fa-chart-simple"></i>
+            </div>
+            <div class="stat-info">
+              <h3 class="stat-label">Completion Rate</h3>
+              <p class="stat-value" id="completion-rate">0%</p>
+            </div>
+            <div class="stat-bar-container">
+              <div class="stat-progress-bar" id="rate-bar" style="width: 0%;"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Task Controls / Tool Bar -->
+        <section class="toolbar-container glass-panel">
+          <div class="toolbar-left">
+            <span class="toolbar-title">Filter Board:</span>
+            <!-- Status Tabs -->
+            <div class="filter-tabs">
+              <button class="filter-tab active" data-filter="all">All Tasks</button>
+              <button class="filter-tab" data-filter="low">Low Priority</button>
+              <button class="filter-tab" data-filter="medium">Medium Priority</button>
+              <button class="filter-tab" data-filter="high">High Priority</button>
+            </div>
+          </div>
+          <div class="toolbar-right">
+            <!-- Quick Status Filtering -->
+            <select id="priority-select-filter" class="custom-select">
+              <option value="">All Priorities</option>
+              <option value="low">Low Priority</option>
+              <option value="medium">Medium Priority</option>
+              <option value="high">High Priority</option>
+            </select>
+          </div>
+        </section>
+
+        <!-- Kanban Board -->
+        <section class="kanban-board">
+          <!-- To Do Column -->
+          <div class="board-column" data-status="todo" id="column-todo">
+            <div class="column-header">
+              <div class="column-title-wrapper">
+                <span class="column-dot dot-todo"></span>
+                <h2>To Do</h2>
+                <span class="task-count" id="count-todo-badge">0</span>
+              </div>
+              <button class="add-column-task-btn" data-status="todo" title="Add task to To Do">
+                <i class="fa-solid fa-plus"></i>
+              </button>
+            </div>
+            <div class="task-list" id="list-todo">
+              <!-- Loading Skeleton -->
+              <div class="skeleton-card"></div>
+              <div class="skeleton-card"></div>
+            </div>
+          </div>
+
+          <!-- In Progress Column -->
+          <div class="board-column" data-status="in_progress" id="column-inprogress">
+            <div class="column-header">
+              <div class="column-title-wrapper">
+                <span class="column-dot dot-inprogress"></span>
+                <h2>In Progress</h2>
+                <span class="task-count" id="count-inprogress-badge">0</span>
+              </div>
+              <button class="add-column-task-btn" data-status="in_progress" title="Add task to In Progress">
+                <i class="fa-solid fa-plus"></i>
+              </button>
+            </div>
+            <div class="task-list" id="list-inprogress">
+              <div class="skeleton-card"></div>
+            </div>
+          </div>
+
+          <!-- Done Column -->
+          <div class="board-column" data-status="done" id="column-done">
+            <div class="column-header">
+              <div class="column-title-wrapper">
+                <span class="column-dot dot-done"></span>
+                <h2>Completed</h2>
+                <span class="task-count" id="count-done-badge">0</span>
+              </div>
+              <button class="add-column-task-btn" data-status="done" title="Add task to Completed">
+                <i class="fa-solid fa-plus"></i>
+              </button>
+            </div>
+            <div class="task-list" id="list-done">
+              <div class="skeleton-card"></div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- 2. TASKS LIST VIEW (TABLE VIEW) -->
+      <div id="view-tasks" class="app-view hidden">
+        <div class="view-header">
+          <h2>All Tasks List</h2>
+          <p class="view-subtitle">Detailed project backlog list with full filters.</p>
+        </div>
+        <div class="table-card glass-panel">
+          <div class="table-toolbar">
+            <div class="search-box">
+              <i class="fa-solid fa-magnifying-glass search-icon"></i>
+              <input type="text" id="table-search-input" placeholder="Search tasks...">
+            </div>
+            <div class="table-filters">
+              <select id="table-priority-filter" class="custom-select">
+                <option value="">All Priorities</option>
+                <option value="low">Low Priority</option>
+                <option value="medium">Medium Priority</option>
+                <option value="high">High Priority</option>
+              </select>
+              <select id="table-status-filter" class="custom-select">
+                <option value="">All Statuses</option>
+                <option value="todo">To Do</option>
+                <option value="in_progress">In Progress</option>
+                <option value="done">Completed</option>
+              </select>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table class="tasks-table">
+              <thead>
+                <tr>
+                  <th>Task Title</th>
+                  <th class="hide-mobile">Description</th>
+                  <th>Priority</th>
+                  <th>Status</th>
+                  <th>Due Date</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="tasks-table-body">
+                <!-- Populated dynamically via JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. ANALYTICS VIEW -->
+      <div id="view-analytics" class="app-view hidden">
+        <div class="view-header">
+          <h2>Analytics & Performance</h2>
+          <p class="view-subtitle">Real-time status breakdowns and project execution velocity.</p>
+        </div>
+        <div class="analytics-grid">
+          <!-- Progress Ring Card -->
+          <div class="analytics-card glass-panel">
+            <h3>Progress Summary</h3>
+            <div class="progress-ring-section">
+              <div class="completion-circle-container">
+                <span class="circle-percentage" id="analytics-percentage">0%</span>
+              </div>
+              <p class="analytics-stat-desc">Overall completion rate of project milestones.</p>
+            </div>
+            <div class="mini-metrics">
+              <div class="mini-metric-item">
+                <span class="dot dot-todo"></span>
+                <span class="metric-label">To Do</span>
+                <span class="metric-val" id="analytics-count-todo">0</span>
+              </div>
+              <div class="mini-metric-item">
+                <span class="dot dot-inprogress"></span>
+                <span class="metric-label">In Progress</span>
+                <span class="metric-val" id="analytics-count-inprogress">0</span>
+              </div>
+              <div class="mini-metric-item">
+                <span class="dot dot-done"></span>
+                <span class="metric-label">Completed</span>
+                <span class="metric-val" id="analytics-count-done">0</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Priority Distribution Bar Chart -->
+          <div class="analytics-card glass-panel">
+            <h3>Priority Distribution</h3>
+            <div class="bar-chart-container">
+              <div class="chart-bar-row">
+                <div class="chart-label">High Priority</div>
+                <div class="chart-bar-bg">
+                  <div class="chart-bar bar-high" id="chart-bar-high" style="width: 0%;"></div>
+                </div>
+                <div class="chart-value" id="chart-val-high">0</div>
+              </div>
+              <div class="chart-bar-row">
+                <div class="chart-label">Medium Priority</div>
+                <div class="chart-bar-bg">
+                  <div class="chart-bar bar-medium" id="chart-bar-medium" style="width: 0%;"></div>
+                </div>
+                <div class="chart-value" id="chart-val-medium">0</div>
+              </div>
+              <div class="chart-bar-row">
+                <div class="chart-label">Low Priority</div>
+                <div class="chart-bar-bg">
+                  <div class="chart-bar bar-low" id="chart-bar-low" style="width: 0%;"></div>
+                </div>
+                <div class="chart-value" id="chart-val-low">0</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Attention Panel -->
+          <div class="analytics-card glass-panel span-full-row">
+            <h3>Overdue Tasks & Alerts</h3>
+            <div class="alert-tasks-container" id="analytics-overdue-list">
+              <!-- Populated dynamically via JS -->
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. SETTINGS VIEW -->
+      <div id="view-settings" class="app-view hidden">
+        <div class="view-header">
+          <h2>Dashboard Settings</h2>
+          <p class="view-subtitle">Manage user profile settings and server database states.</p>
+        </div>
+        <div class="settings-grid">
+          <!-- Profile Card -->
+          <div class="settings-card glass-panel">
+            <h3><i class="fa-solid fa-user-gear"></i> User Profile</h3>
+            <form id="profile-settings-form" class="settings-form">
+              <div class="form-group">
+                <label for="settings-username">Full Name</label>
+                <input type="text" id="settings-username" required>
+              </div>
+              <div class="form-group">
+                <label for="settings-userrole">Designation / Role</label>
+                <input type="text" id="settings-userrole" required>
+              </div>
+              <button type="submit" class="primary-btn btn-animated">Save Settings</button>
+            </form>
+          </div>
+
+          <!-- Database Management Card -->
+          <div class="settings-card glass-panel">
+            <h3><i class="fa-solid fa-database"></i> Database Tools</h3>
+            <p class="settings-card-desc">Trigger administrative CRUD operations on the server JSON backend database directly.</p>
+            <div class="settings-actions">
+              <button id="settings-reset-db-btn" class="primary-btn btn-warning-style">
+                <i class="fa-solid fa-rotate-left"></i> Reset to Demo Data
+              </button>
+              <button id="settings-clear-db-btn" class="secondary-btn btn-danger-style">
+                <i class="fa-solid fa-trash-can"></i> Clear All Tasks
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Add/Edit Task Modal -->
+  <div class="modal-overlay" id="task-modal">
+    <div class="modal-content glass-panel animated-modal">
+      <div class="modal-header">
+        <h2 id="modal-title">Create New Task</h2>
+        <button id="modal-close-btn" class="close-btn"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <form id="task-form" class="modal-form">
+        <input type="hidden" id="task-id-input">
+        
+        <div class="form-group">
+          <label for="task-title-input">Task Title <span class="required">*</span></label>
+          <input type="text" id="task-title-input" placeholder="e.g. Design Landing Page" required maxlength="100">
+          <span class="error-msg" id="title-error">Please enter a task title</span>
+        </div>
+
+        <div class="form-group">
+          <label for="task-desc-input">Description</label>
+          <textarea id="task-desc-input" rows="4" placeholder="Brief details about what needs to be done..."></textarea>
+        </div>
+
+        <div class="form-row">
+          <div class="form-group col-6">
+            <label for="task-status-select">Status</label>
+            <select id="task-status-select" class="custom-select-modal">
+              <option value="todo">To Do</option>
+              <option value="in_progress">In Progress</option>
+              <option value="done">Completed</option>
+            </select>
+          </div>
+
+          <div class="form-group col-6">
+            <label for="task-priority-select">Priority</label>
+            <select id="task-priority-select" class="custom-select-modal">
+              <option value="low">Low</option>
+              <option value="medium" selected>Medium</option>
+              <option value="high">High</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="task-date-input">Due Date</label>
+          <input type="date" id="task-date-input">
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" id="modal-cancel-btn" class="secondary-btn">Cancel</button>
+          <button type="submit" id="modal-submit-btn" class="primary-btn">Save Task</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification Wrapper -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- Application Logic -->
+  <script src="js/app.js"></script>
+</body>
+</html>
